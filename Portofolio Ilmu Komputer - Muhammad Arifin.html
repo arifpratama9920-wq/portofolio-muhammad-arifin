@@ -1,0 +1,2757 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <!-- Metadata dasar & responsivitas untuk semua perangkat -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muhammad Arifin — Portofolio Ilmu Komputer</title>
+
+  <!-- Font Inter (utama) & JetBrains Mono (aksen kode/terminal) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN & Konfigurasi Tema -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'blink': 'blink 1s step-end infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            blink: {
+              '0%, 100%': { opacity: '1' },
+              '50%': { opacity: '0' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Gaya minimal pelengkap (background grid halus, scrollbar, reveal) -->
+  <style>
+    /* Pola grid halus di latar belakang */
+    .bg-tech-grid {
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    }
+    .dark .bg-tech-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    }
+
+    /* Animasi muncul halus saat digulir */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scrollbar rapi */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.6);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden transition-colors duration-300">
+
+  <!-- Latar dekoratif cahaya lembut & grid -->
+  <div class="fixed inset-0 -z-10 pointer-events-none bg-tech-grid">
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[90vw] max-w-5xl h-[420px] rounded-full bg-gradient-to-tr from-emerald-500/20 via-cyan-500/15 to-indigo-500/20 blur-3xl animate-pulse-slow"></div>
+    <div class="absolute bottom-0 right-0 w-[60vw] max-w-2xl h-[360px] rounded-full bg-gradient-to-bl from-indigo-500/15 via-cyan-500/10 to-transparent blur-3xl"></div>
+  </div>
+
+  <!-- Banner Mode Edit (hanya muncul saat mode edit aktif) -->
+  <div
+    id="edit-mode-banner"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-xl bg-emerald-600 text-white shadow-2xl shadow-emerald-900/40 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-emerald-400/50"
+  >
+    <div class="flex items-center gap-2.5 text-sm font-medium">
+      <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+      <span>Mode Edit aktif — klik tombol edit di tiap bagian atau buka panel.</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        onclick="openEditor('menu')"
+        class="px-3 py-1.5 rounded-xl bg-white text-emerald-700 font-semibold text-xs hover:bg-emerald-50 transition"
+      >
+        Panel Menu
+      </button>
+      <button
+        onclick="toggleEditMode()"
+        class="px-3 py-1.5 rounded-xl bg-emerald-700/80 text-white font-medium text-xs hover:bg-emerald-800 transition"
+      >
+        Selesai
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== NAVBAR / HEADER ==================== -->
+  <header
+    id="navbar"
+    class="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/75 dark:bg-slate-950/75 border-b border-slate-200/70 dark:border-slate-800/70 transition-all duration-300"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="#beranda" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-white font-mono font-bold text-sm shadow-lg shadow-emerald-500/25 group-hover:scale-105 transition-transform">
+          <span id="nav-initials">MA</span>
+        </div>
+        <div class="leading-tight">
+          <span id="nav-brand-name" class="block font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">Muhammad Arifin</span>
+          <span class="block font-mono text-[10px] sm:text-[11px] text-emerald-600 dark:text-emerald-400">~/ilmu-komputer</span>
+        </div>
+      </a>
+
+      <!-- Menu Navigasi Desktop (dirender dinamis dari data menu) -->
+      <nav id="desktop-nav" aria-label="Navigasi utama" class="hidden lg:flex items-center gap-1"></nav>
+
+      <!-- Tombol Aksi Kanan -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Toggle Tema Gelap / Terang -->
+        <button
+          id="theme-toggle"
+          type="button"
+          title="Ubah Tema Gelap/Terang"
+          aria-label="Ubah tema"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 transition border border-slate-200/60 dark:border-slate-700/60"
+        >
+          <span id="theme-icon"></span>
+        </button>
+
+        <!-- Tombol Edit Menu & Portofolio -->
+        <button
+          type="button"
+          onclick="openEditor('menu')"
+          class="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/35 transition active:scale-95"
+          title="Edit menu navigasi, tambah bagian baru, atau ubah konten"
+        >
+          <span id="editor-btn-icon" class="w-4 h-4"></span>
+          <span class="hidden sm:inline">Edit Menu</span>
+        </button>
+
+        <!-- Toggle Menu Mobile -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Buka menu navigasi"
+          class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-700/60 transition"
+        >
+          <span id="mobile-menu-icon"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer Navigasi Mobile -->
+    <div
+      id="mobile-nav-drawer"
+      class="hidden lg:hidden border-t border-slate-200/70 dark:border-slate-800/70 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl px-4 py-4 space-y-1.5"
+    >
+      <div id="mobile-nav-links" class="space-y-1"></div>
+      <div class="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+        <button
+          onclick="openEditor('menu'); closeMobileMenu();"
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold text-sm border border-emerald-500/30 hover:bg-emerald-500/20 transition"
+        >
+          + Tambah / Atur Menu Navigasi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <main class="w-full">
+
+    <!-- 1. HERO SECTION -->
+    <section id="beranda" class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-20 sm:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Kolom Kiri: Headline & CTA -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Status Badge -->
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-medium">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            </span>
+            <span id="hero-status">Terbuka untuk Magang, Kolaborasi & Proyek</span>
+          </div>
+
+          <!-- Nama & Tagline -->
+          <div class="space-y-3">
+            <p class="font-mono text-sm sm:text-base text-slate-500 dark:text-slate-400">
+              Halo, saya <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Developer & Pembelajar</span> —
+            </p>
+            <h1 id="hero-name" class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-slate-900 dark:text-white">
+              Muhammad Arifin
+            </h1>
+            <h2 id="hero-headline" class="text-xl sm:text-2xl lg:text-3xl font-bold bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 bg-clip-text text-transparent">
+              Mahasiswa Ilmu Komputer & Software Engineer
+            </h2>
+          </div>
+
+          <!-- Deskripsi Singkat -->
+          <p id="hero-bio" class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+            Berfokus pada pengembangan aplikasi web modern, pemecahan masalah berbasis algoritma, serta eksplorasi kecerdasan buatan. Senang membangun produk digital yang cepat, rapi, dan berdampak nyata.
+          </p>
+
+          <!-- Tombol Aksi -->
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href="#proyek"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-semibold text-sm sm:text-base hover:bg-emerald-600 dark:hover:bg-emerald-400 dark:hover:text-slate-950 shadow-lg transition active:scale-95"
+            >
+              <span>Lihat Karya Proyek</span>
+              <span class="w-4 h-4 inline-flex" id="hero-arrow-icon"></span>
+            </a>
+            <a
+              href="#kontak"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white/80 dark:bg-slate-900/80 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 font-semibold text-sm sm:text-base transition active:scale-95"
+            >
+              <span>Hubungi Saya</span>
+            </a>
+            <button
+              type="button"
+              onclick="handleDownloadCV()"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 font-medium text-sm sm:text-base transition"
+            >
+              <span class="w-4 h-4 inline-flex" id="hero-cv-icon"></span>
+              <span>Unduh CV</span>
+            </button>
+          </div>
+
+          <!-- Tautan Sosial Cepat -->
+          <div id="hero-socials" class="flex flex-wrap items-center gap-3 pt-3"></div>
+        </div>
+
+        <!-- Kolom Kanan: Kartu Kode & Terminal Interaktif -->
+        <div class="lg:col-span-5">
+          <div class="relative rounded-3xl bg-slate-900 text-slate-100 border border-slate-700/80 shadow-2xl shadow-slate-900/40 dark:shadow-emerald-950/30 overflow-hidden animate-float">
+            <!-- Header Jendela IDE -->
+            <div class="flex items-center justify-between px-4 py-3 bg-slate-800/90 border-b border-slate-700/80">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-500/90"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400/90"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-400/90"></span>
+              </div>
+              <!-- Tab IDE -->
+              <div class="flex items-center gap-1 font-mono text-[11px]">
+                <button
+                  type="button"
+                  data-ide-tab="profile"
+                  onclick="switchIdeTab('profile')"
+                  class="ide-tab px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-400 font-medium transition"
+                >
+                  profil.ts
+                </button>
+                <button
+                  type="button"
+                  data-ide-tab="terminal"
+                  onclick="switchIdeTab('terminal')"
+                  class="ide-tab px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition"
+                >
+                  terminal
+                </button>
+              </div>
+            </div>
+
+            <!-- Isi Tab 1: Kode Profil Dinamis -->
+            <div id="ide-panel-profile" class="p-5 font-mono text-xs sm:text-[13px] leading-relaxed overflow-x-auto">
+              <pre id="hero-code-preview" class="text-slate-300"></pre>
+              <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                <span>TypeScript • UTF-8</span>
+                <button
+                  type="button"
+                  onclick="switchIdeTab('terminal')"
+                  class="text-emerald-400 hover:text-emerald-300 font-medium transition"
+                >
+                  Coba Terminal Interaktif →
+                </button>
+              </div>
+            </div>
+
+            <!-- Isi Tab 2: Terminal Interaktif -->
+            <div id="ide-panel-terminal" class="hidden p-4 font-mono text-xs flex flex-col h-[310px]">
+              <div id="terminal-output" class="flex-1 overflow-y-auto space-y-1.5 pr-1 text-slate-300"></div>
+
+              <!-- Chip Perintah Cepat -->
+              <div class="flex flex-wrap gap-1.5 my-2.5 pt-2 border-t border-slate-800">
+                <button type="button" onclick="runTerminalCmd('help')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 text-emerald-400 border border-slate-700 text-[10px] transition">help</button>
+                <button type="button" onclick="runTerminalCmd('whoami')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 text-emerald-400 border border-slate-700 text-[10px] transition">whoami</button>
+                <button type="button" onclick="runTerminalCmd('skills')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 text-emerald-400 border border-slate-700 text-[10px] transition">skills</button>
+                <button type="button" onclick="runTerminalCmd('projects')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 text-emerald-400 border border-slate-700 text-[10px] transition">projects</button>
+                <button type="button" onclick="runTerminalCmd('menu')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-500/20 text-emerald-400 border border-slate-700 text-[10px] transition">menu</button>
+                <button type="button" onclick="runTerminalCmd('clear')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 text-[10px] transition">clear</button>
+              </div>
+
+              <!-- Form Input Perintah -->
+              <form id="terminal-form" class="flex items-center gap-2 bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2">
+                <span class="text-emerald-400 shrink-0">arifin@cs:~$</span>
+                <input
+                  id="terminal-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="ketik perintah (mis. help)"
+                  class="w-full bg-transparent outline-none text-slate-100 placeholder:text-slate-500 text-xs"
+                />
+              </form>
+            </div>
+          </div>
+
+          <!-- Kartu Statistik Melayang -->
+          <div id="hero-stats-grid" class="grid grid-cols-3 gap-3 mt-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TENTANG SAYA (Bento Layout) -->
+    <section id="tentang" class="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-semibold">01 / Tentang Saya</span>
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-1 text-slate-900 dark:text-white">Mengenal Lebih Dekat</h2>
+        </div>
+        <button onclick="openEditor('profile')" class="edit-hint hidden self-start px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-semibold border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+          ✎ Edit Profil
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Kartu Biografi Utama -->
+        <div class="md:col-span-2 p-6 sm:p-8 rounded-3xl bg-white/80 dark:bg-slate-900/70 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-sm space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-mono font-bold">
+              &lt;/&gt;
+            </div>
+            <div>
+              <h3 id="about-title" class="font-bold text-lg text-slate-900 dark:text-white">Berpikir Terstruktur, Membangun Kreatif</h3>
+              <p id="about-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Jurusan Ilmu Komputer • Problem Solver</p>
+            </div>
+          </div>
+          <p id="about-text" class="text-slate-600 dark:text-slate-300 leading-relaxed text-sm sm:text-base"></p>
+          <div class="pt-2 flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300">Clean Code</span>
+            <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300">Algoritma & Struktur Data</span>
+            <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300">Web Full-Stack</span>
+            <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300">Machine Learning</span>
+          </div>
+        </div>
+
+        <!-- Kartu Ringkasan Cepat -->
+        <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 dark:from-emerald-950/60 dark:to-slate-900 text-white border border-slate-700/80 shadow-lg flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-emerald-400">Info Singkat</h3>
+            <ul id="about-meta-list" class="space-y-3 text-sm"></ul>
+          </div>
+          <button
+            type="button"
+            onclick="openEditor('menu')"
+            class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold transition flex items-center justify-center gap-2"
+          >
+            <span>+ Tambah Menu / Bagian Lainnya</span>
+          </button>
+        </div>
+
+        <!-- 3 Kartu Fokus Bidang Ilmu Komputer -->
+        <div id="focus-cards-grid" class="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- 3. KEAHLIAN TEKNIS -->
+    <section id="keahlian" class="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-semibold">02 / Keahlian & Teknologi</span>
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-1 text-slate-900 dark:text-white">Tech Stack & Fondasi CS</h2>
+        </div>
+        <button onclick="openEditor('content', 'skills')" class="self-start px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-500/15 dark:bg-slate-900 dark:hover:bg-emerald-500/15 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-semibold border border-slate-200 dark:border-slate-800 transition">
+          + Kelola Keahlian
+        </button>
+      </div>
+
+      <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- 4. PROYEK UNGGULAN -->
+    <section id="proyek" class="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-semibold">03 / Portofolio Karya</span>
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-1 text-slate-900 dark:text-white">Proyek Pilihan</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Klik kartu untuk melihat detail arsitektur, fitur, atau ganti dengan proyek asli Anda.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Filter Kategori Proyek -->
+          <div id="project-filters" class="flex flex-wrap items-center gap-1.5"></div>
+          <button
+            onclick="openEditor('content', 'projects')"
+            class="px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-semibold border border-emerald-500/30 transition"
+          >
+            + Tambah Proyek
+          </button>
+        </div>
+      </div>
+
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- 5. PERJALANAN (PENDIDIKAN & PENGALAMAN) -->
+    <section id="perjalanan" class="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-semibold">04 / Rekam Jejak</span>
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-1 text-slate-900 dark:text-white">Pendidikan & Pengalaman</h2>
+        </div>
+        <button onclick="openEditor('content', 'experiences')" class="self-start px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-emerald-500/15 dark:bg-slate-900 dark:hover:bg-emerald-500/15 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-semibold border border-slate-200 dark:border-slate-800 transition">
+          + Kelola Perjalanan
+        </button>
+      </div>
+
+      <div id="timeline-container" class="relative border-l-2 border-slate-200 dark:border-slate-800 ml-3 sm:ml-6 space-y-8 pl-6 sm:pl-10"></div>
+    </section>
+
+    <!-- 6. WADAH BAGIAN KUSTOM DINAMIS (dibuat otomatis saat user tambah menu baru!) -->
+    <div id="custom-sections-container"></div>
+
+    <!-- 7. KONTAK -->
+    <section id="kontak" class="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      <div class="rounded-3xl bg-white/85 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <!-- Info Kontak Kiri -->
+        <div class="lg:col-span-5 p-8 sm:p-10 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex flex-col justify-between gap-8">
+          <div class="space-y-4">
+            <span class="inline-block font-mono text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-white/15">Mari Terhubung</span>
+            <h2 class="text-3xl sm:text-4xl font-bold leading-tight">Ada ide proyek, diskusi riset, atau peluang magang?</h2>
+            <p class="text-emerald-50/90 text-sm sm:text-base leading-relaxed">
+              Jangan ragu menghubungi saya. Saya terbuka untuk kolaborasi pengembangan perangkat lunak, proyek kampus, maupun kesempatan berkarier di bidang teknologi.
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[11px] uppercase tracking-wider text-emerald-100/80">Email Langsung</p>
+                <p id="contact-email-display" class="font-mono text-sm font-medium truncate">muhammad.arifin@example.com</p>
+              </div>
+              <button
+                type="button"
+                onclick="copyEmail()"
+                class="shrink-0 px-3 py-2 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 text-xs font-bold transition active:scale-95"
+              >
+                Salin
+              </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-emerald-100/80">Lokasi</p>
+                <p id="contact-location-display" class="text-sm font-medium">Indonesia</p>
+              </div>
+              <span class="w-5 h-5 text-emerald-100" id="contact-pin-icon"></span>
+            </div>
+
+            <div id="contact-socials" class="flex flex-wrap gap-2 pt-2"></div>
+          </div>
+        </div>
+
+        <!-- Form Kirim Pesan Kanan -->
+        <div class="lg:col-span-7 p-8 sm:p-10">
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-1">Kirim Pesan Cepat</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Pesan akan disiapkan sebagai draf email atau simulasi pengiriman.</p>
+
+          <form id="contact-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="sender-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Lengkap</label>
+                <input
+                  id="sender-name"
+                  type="text"
+                  required
+                  placeholder="Nama Anda / Perusahaan"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm transition"
+                />
+              </div>
+              <div>
+                <label for="sender-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email</label>
+                <input
+                  id="sender-email"
+                  type="email"
+                  required
+                  placeholder="email@anda.com"
+                  class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="sender-subject" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Topik / Subjek</label>
+              <input
+                id="sender-subject"
+                type="text"
+                required
+                placeholder="Mis. Tawaran Magang / Kolaborasi Proyek"
+                class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm transition"
+              />
+            </div>
+
+            <div>
+              <label for="sender-message" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Pesan</label>
+              <textarea
+                id="sender-message"
+                rows="4"
+                required
+                placeholder="Tulis pesan Anda secara singkat..."
+                class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm transition resize-none"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-7 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-semibold text-sm shadow-lg shadow-emerald-500/25 transition active:scale-95"
+            >
+              Kirim Pesan
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-10 mt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">&lt;/&gt;</span>
+        <span>© <span id="footer-year"></span> <strong id="footer-name" class="text-slate-800 dark:text-slate-200">Muhammad Arifin</strong> — Ilmu Komputer.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-xs">
+        <button onclick="openEditor('menu')" class="hover:text-emerald-500 font-medium transition">Kelola Menu</button>
+        <button onclick="openEditor('data')" class="hover:text-emerald-500 font-medium transition">Backup Data (JSON)</button>
+        <button onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="hover:text-emerald-500 font-medium transition">Ke Atas ↑</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL DETAIL PROYEK ==================== -->
+  <div id="project-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <button
+        onclick="closeProjectModal()"
+        aria-label="Tutup detail proyek"
+        class="sticky top-4 float-right mr-4 mt-4 z-10 p-2 rounded-full bg-slate-900/80 text-white hover:bg-emerald-500 transition"
+      >
+        ✕
+      </button>
+      <div id="project-modal-body" class="p-6 sm:p-8 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER EDITOR MENU & KONTEN ==================== -->
+  <div id="editor-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex justify-end">
+    <aside class="w-full max-w-xl h-full bg-white dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col">
+      <!-- Header Panel -->
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            Kustomisasi Portofolio
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Perubahan tersimpan otomatis di browser Anda.</p>
+        </div>
+        <button
+          onclick="closeEditor()"
+          aria-label="Tutup panel editor"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Tab Panel Editor -->
+      <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto">
+        <button data-editor-tab="menu" onclick="switchEditorTab('menu')" class="editor-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+          Menu & Bagian
+        </button>
+        <button data-editor-tab="profile" onclick="switchEditorTab('profile')" class="editor-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+          Profil & Hero
+        </button>
+        <button data-editor-tab="content" onclick="switchEditorTab('content')" class="editor-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+          Isi Konten
+        </button>
+        <button data-editor-tab="data" onclick="switchEditorTab('data')" class="editor-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+          Ekspor / Impor
+        </button>
+      </div>
+
+      <!-- Isi Panel Editor (scrollable) -->
+      <div id="editor-body" class="flex-1 overflow-y-auto p-5 space-y-6"></div>
+
+      <!-- Footer Panel Editor -->
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onclick="toggleEditMode(); closeEditor();"
+          class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+        >
+          <span id="toggle-edit-label">Aktifkan Mode Edit di Halaman</span>
+        </button>
+        <button
+          type="button"
+          onclick="closeEditor()"
+          class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition"
+        >
+          Selesai & Lihat
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI KUSTOM (pengganti confirm()) ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">Konfirmasi</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Batal
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFIKASI ==================== -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[70] space-y-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- ==================== JAVASCRIPT UTAMA ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. KONFIGURASI DEFAULT PORTOFOLIO (MUHAMMAD ARIFIN)
+     *    Anda dapat mengedit data ini langsung di sini ATAU melalui tombol
+     *    "Edit Menu" di pojok kanan atas halaman.
+     *************************************************************************/
+    const STORAGE_KEY = 'muhammad_arifin_portfolio_v1';
+
+    const DEFAULT_DATA = {
+      theme: 'dark',
+      profile: {
+        name: 'Muhammad Arifin',
+        initials: 'MA',
+        major: 'Ilmu Komputer',
+        university: 'Universitas Anda (Edit di Profil)',
+        headline: 'Mahasiswa Ilmu Komputer & Software Engineer',
+        status: 'Terbuka untuk Magang, Kolaborasi & Proyek',
+        bio: 'Berfokus pada pengembangan aplikasi web modern, pemecahan masalah berbasis algoritma, serta eksplorasi kecerdasan buatan. Senang membangun produk digital yang cepat, rapi, dan berdampak nyata.',
+        aboutTitle: 'Berpikir Terstruktur, Membangun Kreatif',
+        aboutSubtitle: 'Jurusan Ilmu Komputer • Full-Stack & AI Enthusiast',
+        aboutText:
+          'Sebagai mahasiswa Ilmu Komputer, saya terbiasa membedah masalah kompleks menjadi solusi yang sistematis dan efisien. Mulai dari merancang arsitektur basis data, mengimplementasikan algoritma, hingga merangkai antarmuka yang intuitif—saya menikmati setiap tahap rekayasa perangkat lunak dan terus belajar teknologi terbaru.',
+        location: 'Lampung, Indonesia',
+        email: 'muhammad.arifin@example.com',
+        phone: '+62 812-0000-0000',
+        github: 'https://github.com/username-anda',
+        linkedin: 'https://linkedin.com/in/username-anda',
+        instagram: 'https://instagram.com/username-anda',
+        cvUrl: '',
+        focusAreas: [
+          {
+            title: 'Software Engineering',
+            desc: 'Merancang aplikasi web & REST API yang modular, aman, dan mudah dikembangkan.',
+            icon: 'code',
+            color: 'emerald',
+          },
+          {
+            title: 'AI & Pengolahan Data',
+            desc: 'Eksplorasi Machine Learning, analisis data Python, dan model klasifikasi praktis.',
+            icon: 'cpu',
+            color: 'cyan',
+          },
+          {
+            title: 'Algoritma & Sistem',
+            desc: 'Fondasi kuat pada struktur data, kompleksitas algoritma, dan arsitektur basis data.',
+            icon: 'layers',
+            color: 'indigo',
+          },
+        ],
+        stats: [
+          { value: '4+', label: 'Proyek Utama' },
+          { value: '10+', label: 'Teknologi' },
+          { value: 'CS', label: 'Ilmu Komputer' },
+        ],
+      },
+
+      // DAFTAR MENU NAVIGASI (Bisa ditambah, diedit, diurutkan, disembunyikan!)
+      menu: [
+        { id: 'beranda', label: 'Beranda', target: '#beranda', type: 'builtin', visible: true, icon: 'home' },
+        { id: 'tentang', label: 'Tentang', target: '#tentang', type: 'builtin', visible: true, icon: 'user' },
+        { id: 'keahlian', label: 'Keahlian', target: '#keahlian', type: 'builtin', visible: true, icon: 'code' },
+        { id: 'proyek', label: 'Proyek', target: '#proyek', type: 'builtin', visible: true, icon: 'folder' },
+        { id: 'perjalanan', label: 'Perjalanan', target: '#perjalanan', type: 'builtin', visible: true, icon: 'graduation' },
+        // Contoh bagian kustom bawaan: bisa diedit/dihapus atau ditambah lagi (mis. Organisasi, Prestasi, Blog)
+        { id: 'sertifikasi', label: 'Sertifikasi', target: '#sertifikasi', type: 'custom', visible: true, icon: 'award' },
+        { id: 'kontak', label: 'Kontak', target: '#kontak', type: 'builtin', visible: true, icon: 'mail' },
+      ],
+
+      // KEAHLIAN TEKNIS
+      skills: [
+        {
+          id: 'sk-lang',
+          category: 'Bahasa Pemrograman',
+          icon: 'code',
+          items: [
+            { name: 'JavaScript / TypeScript', level: 88 },
+            { name: 'Python', level: 85 },
+            { name: 'Java / C++', level: 78 },
+            { name: 'SQL', level: 84 },
+          ],
+        },
+        {
+          id: 'sk-web',
+          category: 'Web & Framework',
+          icon: 'globe',
+          items: [
+            { name: 'React / Next.js', level: 84 },
+            { name: 'Tailwind CSS', level: 92 },
+            { name: 'Node.js & Express', level: 82 },
+            { name: 'Laravel / PHP', level: 75 },
+          ],
+        },
+        {
+          id: 'sk-data',
+          category: 'AI, Data & Database',
+          icon: 'cpu',
+          items: [
+            { name: 'PostgreSQL / MySQL', level: 83 },
+            { name: 'MongoDB / Firebase', level: 76 },
+            { name: 'Pandas & Scikit-Learn', level: 74 },
+            { name: 'REST API Design', level: 88 },
+          ],
+        },
+        {
+          id: 'sk-tools',
+          category: 'Tools & Fondasi CS',
+          icon: 'terminal',
+          items: [
+            { name: 'Git & GitHub', level: 90 },
+            { name: 'Linux CLI & Docker', level: 72 },
+            { name: 'Struktur Data & Algoritma', level: 86 },
+            { name: 'UI/UX Prototyping', level: 80 },
+          ],
+        },
+      ],
+
+      // CONTOH PROYEK UNGGULAN (Ganti dengan proyek asli Anda lewat editor!)
+      projects: [
+        {
+          id: 'prj-1',
+          title: 'CampusFlow — Manajemen Tugas & Jadwal',
+          category: 'Web',
+          year: '2026',
+          summary: 'Aplikasi web kolaboratif untuk mahasiswa mengelola deadline, mata kuliah, dan papan kanban kelompok secara real-time.',
+          description:
+            'Dibangun untuk menyelesaikan masalah koordinasi tugas kelompok di jurusan Ilmu Komputer. Fitur mencakup papan Kanban interaktif, pengingat deadline otomatis, manajemen peran tim, serta statistik produktivitas mingguan.',
+          tech: ['React', 'Tailwind', 'Node.js', 'PostgreSQL'],
+          demoUrl: 'https://github.com/username-anda',
+          repoUrl: 'https://github.com/username-anda',
+          accent: 'emerald',
+          pattern: 'kanban',
+          highlights: [
+            'Sinkronisasi status tugas antar anggota tim dalam hitungan detik',
+            'Desain responsif mobile-first dengan dukungan mode gelap',
+            'Autentikasi JWT aman dan kontrol akses berbasis peran',
+          ],
+        },
+        {
+          id: 'prj-2',
+          title: 'AgroVision — Deteksi Penyakit Daun AI',
+          category: 'AI/Data',
+          year: '2025',
+          summary: 'Model Convolutional Neural Network (CNN) untuk mengklasifikasikan penyakit daun tanaman melalui unggahan foto sederhana.',
+          description:
+            'Proyek riset terapan menggunakan Python, TensorFlow/Keras, dan FastAPI untuk membantu identifikasi awal penyakit daun secara cepat. Dilengkapi antarmuka web ringan dengan visualisasi tingkat keyakinan prediksi.',
+          tech: ['Python', 'TensorFlow', 'FastAPI', 'OpenCV'],
+          demoUrl: 'https://github.com/username-anda',
+          repoUrl: 'https://github.com/username-anda',
+          accent: 'cyan',
+          pattern: 'neural',
+          highlights: [
+            'Akurasi validasi mencapai 93%+ pada dataset uji multi-kelas',
+            'Endpoint REST API inference cepat dengan prapemrosesan gambar otomatis',
+            'Rekomendasi penanganan awal yang mudah dipahami pengguna awam',
+          ],
+        },
+        {
+          id: 'prj-3',
+          title: 'AlgoViz — Simulator Algoritma Interaktif',
+          category: 'Sistem',
+          year: '2025',
+          summary: 'Platform edukasi untuk memvisualisasikan cara kerja sorting, pathfinding (A*, Dijkstra), dan struktur pohon secara bertahap.',
+          description:
+            'Membantu mahasiswa baru memahami kompleksitas waktu Big-O secara visual. Pengguna dapat mengatur kecepatan animasi, membuat rintangan grid sendiri, dan membandingkan jumlah iterasi antar algoritma.',
+          tech: ['TypeScript', 'Canvas API', 'Tailwind', 'Vite'],
+          demoUrl: 'https://github.com/username-anda',
+          repoUrl: 'https://github.com/username-anda',
+          accent: 'indigo',
+          pattern: 'graph',
+          highlights: [
+            'Visualisasi real-time untuk 6 algoritma sorting dan 3 algoritma pencarian jalur',
+            'Panel perbandingan metrik waktu & jumlah kunjungan simpul',
+            'Kontrol langkah-demi-langkah (Step / Pause / Replay)',
+          ],
+        },
+        {
+          id: 'prj-4',
+          title: 'QuickPay API — Microservice Transaksi',
+          category: 'Web',
+          year: '2024',
+          summary: 'Arsitektur backend RESTful API untuk manajemen dompet digital, riwayat mutasi atomik, dan dokumentasi Swagger otomatis.',
+          description:
+            'Berfokus pada keandalan data transaksi menggunakan database transaction ACID, rate limiting, logging terstruktur, dan pengujian unit otomatis agar siap diintegrasikan dengan aplikasi mobile maupun web.',
+          tech: ['Node.js', 'Express', 'MySQL', 'Docker'],
+          demoUrl: 'https://github.com/username-anda',
+          repoUrl: 'https://github.com/username-anda',
+          accent: 'amber',
+          pattern: 'api',
+          highlights: [
+            'Penerapan transaksi ACID mencegah race condition saldo',
+            'Cakupan unit test & dokumentasi OpenAPI / Swagger lengkap',
+            'Konfigurasi Docker Compose untuk deployment cepat',
+          ],
+        },
+      ],
+
+      // PENDIDIKAN & PENGALAMAN
+      experiences: [
+        {
+          id: 'exp-1',
+          role: 'S1 Ilmu Komputer',
+          organization: 'Universitas Anda (Klik Kelola untuk Edit)',
+          period: '2023 — Sekarang',
+          type: 'Pendidikan',
+          description:
+            'Mendalami Algoritma & Struktur Data, Rekayasa Perangkat Lunak, Basis Data, Sistem Operasi, Jaringan Komputer, serta Kecerdasan Buatan.',
+        },
+        {
+          id: 'exp-2',
+          role: 'Asisten Laboratorium Pemrograman',
+          organization: 'Laboratorium Ilmu Komputer (Contoh)',
+          period: '2025 — Sekarang',
+          type: 'Pengalaman',
+          description:
+            'Membimbing praktikum dasar pemrograman & struktur data bagi mahasiswa angkatan baru, membantu debugging, dan mengevaluasi tugas proyek.',
+        },
+        {
+          id: 'exp-3',
+          role: 'Anggota Divisi Teknologi & Pengembangan',
+          organization: 'Himpunan Mahasiswa Ilmu Komputer (Contoh)',
+          period: '2024 — 2025',
+          type: 'Organisasi',
+          description:
+            'Berkolaborasi membangun website informasi kegiatan kampus serta menyelenggarakan workshop pengenalan Git & pengembangan web.',
+        },
+      ],
+
+      // DATA BAGIAN KUSTOM (Otomatis terhubung ke menu bertipe 'custom')
+      customSections: {
+        sertifikasi: {
+          title: 'Sertifikasi & Pencapaian',
+          subtitle: 'Bukti pembelajaran berkelanjutan & penghargaan. Tambahkan item baru lewat panel Edit Menu!',
+          items: [
+            {
+              id: 'cert-1',
+              title: 'Belajar Pengembangan Web Modern',
+              meta: 'Platform Kursus Online • 2025 (Contoh)',
+              tag: 'Sertifikat',
+              description: 'Menyelesaikan modul HTML, CSS, JavaScript modern, REST API, dan penerapan aplikasi responsif.',
+              link: '',
+            },
+            {
+              id: 'cert-2',
+              title: 'Dasar Pemrograman Python & Data Science',
+              meta: 'Bootcamp / Akademi • 2024 (Contoh)',
+              tag: 'Data & AI',
+              description: 'Analisis dataset eksploratif, visualisasi data, serta pengenalan algoritma klasifikasi dasar.',
+              link: '',
+            },
+          ],
+        },
+      },
+    };
+
+    /*************************************************************************
+     * 2. KOLEKSI IKON SVG RINGKAS (Tanpa ketergantungan eksternal)
+     *************************************************************************/
+    const ICONS = {
+      home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>`,
+      user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>`,
+      code: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+      folder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
+      graduation: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>`,
+      award: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+      mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>`,
+      star: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>`,
+      book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+      globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>`,
+      cpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>`,
+      layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+      terminal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
+      settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>`,
+      sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+      moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
+      close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      arrowRight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
+      download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      github: `<svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.89-2.78.62-3.37-1.2-3.37-1.2-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.35 9.35 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg>`,
+      linkedin: `<svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>`,
+      instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
+    };
+
+    const MENU_ICON_CHOICES = [
+      { key: 'award', label: 'Sertifikat / Prestasi' },
+      { key: 'star', label: 'Bintang / Unggulan' },
+      { key: 'book', label: 'Blog / Publikasi' },
+      { key: 'folder', label: 'Proyek / Arsip' },
+      { key: 'layers', label: 'Organisasi / Tim' },
+      { key: 'globe', label: 'Tautan / Web' },
+      { key: 'code', label: 'Kode / Riset' },
+      { key: 'graduation', label: 'Akademik' },
+      { key: 'user', label: 'Profil' },
+      { key: 'mail', label: 'Kontak' },
+    ];
+
+    /*************************************************************************
+     * 3. STATE APLIKASI & UTILITAS KEAMANAN
+     *************************************************************************/
+    let state = loadState();
+    let activeProjectFilter = 'Semua';
+    let currentEditorTab = 'menu';
+    let currentContentSubtab = 'projects';
+    let editMode = false;
+    let confirmCallback = null;
+    let scrollObserver = null;
+
+    // Escape HTML untuk mencegah XSS saat user mengetik konten sendiri
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Validasi URL aman (cegah javascript:)
+    function safeUrl(url) {
+      const trimmed = String(url ?? '').trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('#') || trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('mailto:')) {
+        return trimmed;
+      }
+      return 'https://' + trimmed;
+    }
+
+    function slugify(text) {
+      return (
+        String(text || '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-') || 'bagian-' + Date.now()
+      );
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return deepClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          ...deepClone(DEFAULT_DATA),
+          ...parsed,
+          profile: { ...deepClone(DEFAULT_DATA.profile), ...(parsed.profile || {}) },
+          menu: Array.isArray(parsed.menu) && parsed.menu.length ? parsed.menu : deepClone(DEFAULT_DATA.menu),
+          skills: Array.isArray(parsed.skills) ? parsed.skills : deepClone(DEFAULT_DATA.skills),
+          projects: Array.isArray(parsed.projects) ? parsed.projects : deepClone(DEFAULT_DATA.projects),
+          experiences: Array.isArray(parsed.experiences) ? parsed.experiences : deepClone(DEFAULT_DATA.experiences),
+          customSections: parsed.customSections && typeof parsed.customSections === 'object'
+            ? parsed.customSections
+            : deepClone(DEFAULT_DATA.customSections),
+        };
+      } catch (err) {
+        console.warn('Gagal memuat data dari localStorage, memakai data default:', err);
+        return deepClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Gagal menyimpan data ke localStorage:', err);
+        showToast('Penyimpanan browser penuh atau dibatasi.', 'error');
+      }
+    }
+
+    // Toast notifikasi rapi
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors =
+        type === 'error'
+          ? 'bg-rose-600 text-white border-rose-500'
+          : type === 'info'
+          ? 'bg-slate-900 text-white border-slate-700'
+          : 'bg-emerald-600 text-white border-emerald-500';
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors}`;
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Dialog konfirmasi kustom (tanpa alert()/confirm())
+    function showConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      confirmCallback = onOk;
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    // Salin teks kompatibel iframe menggunakan execCommand('copy')
+    function copyText(text, successMsg = 'Tersalin ke clipboard!') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) showToast(successMsg, 'success');
+        else showToast('Gagal menyalin otomatis. Silakan salin manual.', 'info');
+      } catch (e) {
+        showToast('Gagal menyalin teks.', 'error');
+      }
+    }
+
+    /*************************************************************************
+     * 4. TEMA GELAP / TERANG
+     *************************************************************************/
+    function applyTheme(theme) {
+      state.theme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      const iconEl = document.getElementById('theme-icon');
+      if (iconEl) iconEl.innerHTML = state.theme === 'dark' ? ICONS.sun : ICONS.moon;
+      saveState();
+    }
+
+    /*************************************************************************
+     * 5. ILUSTRASI SVG THUMBNAIL PROYEK (Bebas gambar eksternal rusak!)
+     *************************************************************************/
+    function getProjectThumbnailSVG(project) {
+      const palette = {
+        emerald: ['#064e3b', '#10b981', '#34d399'],
+        cyan: ['#164e63', '#06b6d4', '#67e8f9'],
+        indigo: ['#1e1b4b', '#6366f1', '#a5b4fc'],
+        amber: ['#451a03', '#f59e0b', '#fcd34d'],
+      }[project.accent] || ['#064e3b', '#10b981', '#34d399'];
+
+      const [bg, main, light] = palette;
+
+      if (project.pattern === 'neural') {
+        return `<svg viewBox="0 0 400 180" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g-${esc(project.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+          <rect width="400" height="180" fill="url(#g-${esc(project.id)})"/>
+          <g stroke="${main}" stroke-opacity="0.45" stroke-width="1.5">
+            <line x1="90" y1="45" x2="200" y2="40"/><line x1="90" y1="45" x2="200" y2="90"/><line x1="90" y1="45" x2="200" y2="140"/>
+            <line x1="90" y1="95" x2="200" y2="40"/><line x1="90" y1="95" x2="200" y2="90"/><line x1="90" y1="95" x2="200" y2="140"/>
+            <line x1="90" y1="145" x2="200" y2="90"/><line x1="90" y1="145" x2="200" y2="140"/>
+            <line x1="200" y1="40" x2="310" y2="65"/><line x1="200" y1="90" x2="310" y2="65"/>
+            <line x1="200" y1="90" x2="310" y2="120"/><line x1="200" y1="140" x2="310" y2="120"/>
+          </g>
+          <g fill="${light}">
+            <circle cx="90" cy="45" r="8"/><circle cx="90" cy="95" r="8"/><circle cx="90" cy="145" r="8"/>
+            <circle cx="200" cy="40" r="9"/><circle cx="200" cy="90" r="11"/><circle cx="200" cy="140" r="9"/>
+            <circle cx="310" cy="65" r="10"/><circle cx="310" cy="120" r="10"/>
+          </g>
+          <text x="20" y="164" fill="${light}" opacity="0.7" font-family="monospace" font-size="11">CNN • Inference Ready</text>
+        </svg>`;
+      }
+
+      if (project.pattern === 'graph') {
+        return `<svg viewBox="0 0 400 180" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g-${esc(project.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+          <rect width="400" height="180" fill="url(#g-${esc(project.id)})"/>
+          <g fill="${main}" opacity="0.8">
+            <rect x="40" y="110" width="22" height="45" rx="5"/>
+            <rect x="74" y="80" width="22" height="75" rx="5"/>
+            <rect x="108" y="125" width="22" height="30" rx="5"/>
+            <rect x="142" y="55" width="22" height="100" rx="5" fill="${light}"/>
+            <rect x="176" y="92" width="22" height="63" rx="5"/>
+            <rect x="210" y="38" width="22" height="117" rx="5" fill="${light}"/>
+            <rect x="244" y="70" width="22" height="85" rx="5"/>
+            <rect x="278" y="100" width="22" height="55" rx="5"/>
+            <rect x="312" y="48" width="22" height="107" rx="5"/>
+          </g>
+          <path d="M51 104 L153 49 L221 32 L323 42" fill="none" stroke="${light}" stroke-width="2" stroke-dasharray="5 4" opacity="0.85"/>
+          <text x="20" y="25" fill="${light}" opacity="0.8" font-family="monospace" font-size="11">O(n log n) • Visualizer</text>
+        </svg>`;
+      }
+
+      if (project.pattern === 'api') {
+        return `<svg viewBox="0 0 400 180" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g-${esc(project.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+          <rect width="400" height="180" fill="url(#g-${esc(project.id)})"/>
+          <rect x="28" y="26" width="344" height="128" rx="12" fill="#0f172a" fill-opacity="0.72" stroke="${main}" stroke-opacity="0.4"/>
+          <circle cx="48" cy="44" r="4" fill="#fb7185"/><circle cx="62" cy="44" r="4" fill="#fbbf24"/><circle cx="76" cy="44" r="4" fill="#34d399"/>
+          <text x="48" y="78" fill="${light}" font-family="monospace" font-size="12">POST /api/v1/transactions</text>
+          <text x="48" y="100" fill="#cbd5e1" font-family="monospace" font-size="11">{ "status": "201 Created",</text>
+          <text x="48" y="118" fill="#cbd5e1" font-family="monospace" font-size="11">  "atomic": true, "latency": "18ms" }</text>
+          <rect x="48" y="130" width="90" height="8" rx="4" fill="${main}" opacity="0.85"/>
+        </svg>`;
+      }
+
+      // Default: Kanban / Dashboard
+      return `<svg viewBox="0 0 400 180" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="g-${esc(project.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+        <rect width="400" height="180" fill="url(#g-${esc(project.id)})"/>
+        <g>
+          <rect x="30" y="30" width="102" height="120" rx="10" fill="#0f172a" fill-opacity="0.65" stroke="${main}" stroke-opacity="0.35"/>
+          <rect x="42" y="46" width="54" height="7" rx="3.5" fill="${light}" opacity="0.9"/>
+          <rect x="42" y="64" width="78" height="24" rx="6" fill="${main}" fill-opacity="0.28"/>
+          <rect x="42" y="96" width="78" height="24" rx="6" fill="${main}" fill-opacity="0.2"/>
+          <rect x="149" y="30" width="102" height="120" rx="10" fill="#0f172a" fill-opacity="0.65" stroke="${main}" stroke-opacity="0.35"/>
+          <rect x="161" y="46" width="60" height="7" rx="3.5" fill="${light}" opacity="0.9"/>
+          <rect x="161" y="64" width="78" height="32" rx="6" fill="${main}" fill-opacity="0.45"/>
+          <rect x="161" y="104" width="78" height="20" rx="6" fill="${main}" fill-opacity="0.2"/>
+          <rect x="268" y="30" width="102" height="120" rx="10" fill="#0f172a" fill-opacity="0.65" stroke="${main}" stroke-opacity="0.35"/>
+          <rect x="280" y="46" width="48" height="7" rx="3.5" fill="${light}" opacity="0.9"/>
+          <rect x="280" y="64" width="78" height="26" rx="6" fill="${light}" fill-opacity="0.35"/>
+        </g>
+      </svg>`;
+    }
+
+    /*************************************************************************
+     * 6. RENDERING SELURUH HALAMAN PORTOFOLIO
+     *************************************************************************/
+    function renderAll() {
+      renderNavbar();
+      renderHero();
+      renderAbout();
+      renderSkills();
+      renderProjects();
+      renderExperiences();
+      renderCustomSections();
+      renderContact();
+      renderFooter();
+      updateEditModeUI();
+      setupScrollObserver();
+    }
+
+    function renderNavbar() {
+      const { profile, menu } = state;
+      document.getElementById('nav-initials').textContent = profile.initials || 'MA';
+      document.getElementById('nav-brand-name').textContent = profile.name;
+      document.getElementById('theme-icon').innerHTML = state.theme === 'dark' ? ICONS.sun : ICONS.moon;
+      document.getElementById('editor-btn-icon').innerHTML = ICONS.settings;
+      document.getElementById('mobile-menu-icon').innerHTML = ICONS.menu;
+
+      const visibleMenus = menu.filter((m) => m.visible !== false);
+
+      // Desktop Links
+      const desktopNav = document.getElementById('desktop-nav');
+      desktopNav.innerHTML = visibleMenus
+        .map((m) => {
+          const isExternal = m.type === 'link';
+          const href = isExternal ? safeUrl(m.target) : m.target;
+          const extraAttrs = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+          return `
+            <a
+              href="${esc(href)}"
+              ${extraAttrs}
+              data-nav-target="${esc(m.target)}"
+              class="nav-link px-3 py-1.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition whitespace-nowrap"
+            >
+              ${esc(m.label)}
+            </a>
+          `;
+        })
+        .join('');
+
+      // Mobile Links
+      const mobileNav = document.getElementById('mobile-nav-links');
+      mobileNav.innerHTML = visibleMenus
+        .map((m) => {
+          const isExternal = m.type === 'link';
+          const href = isExternal ? safeUrl(m.target) : m.target;
+          const extraAttrs = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+          return `
+            <a
+              href="${esc(href)}"
+              ${extraAttrs}
+              onclick="closeMobileMenu()"
+              class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
+            >
+              <span class="text-emerald-500">${ICONS[m.icon] || ICONS.star}</span>
+              <span>${esc(m.label)}</span>
+              ${isExternal ? '<span class="ml-auto text-[10px] opacity-60">↗</span>' : ''}
+            </a>
+          `;
+        })
+        .join('');
+
+      // Tampilkan / sembunyikan section bawaan jika menu-nya disembunyikan
+      ['tentang', 'keahlian', 'proyek', 'perjalanan', 'kontak'].forEach((id) => {
+        const el = document.getElementById(id);
+        const menuObj = menu.find((m) => m.id === id);
+        if (el) el.classList.toggle('hidden', menuObj ? menuObj.visible === false : false);
+      });
+    }
+
+    function renderHero() {
+      const p = state.profile;
+      document.getElementById('hero-status').textContent = p.status;
+      document.getElementById('hero-name').textContent = p.name;
+      document.getElementById('hero-headline').textContent = p.headline;
+      document.getElementById('hero-bio').textContent = p.bio;
+      document.getElementById('hero-arrow-icon').innerHTML = ICONS.arrowRight;
+      document.getElementById('hero-cv-icon').innerHTML = ICONS.download;
+
+      // Sosial links
+      const socials = [
+        { label: 'GitHub', url: p.github, icon: ICONS.github },
+        { label: 'LinkedIn', url: p.linkedin, icon: ICONS.linkedin },
+        { label: 'Instagram', url: p.instagram, icon: ICONS.instagram },
+      ].filter((s) => s.url && s.url.trim());
+
+      document.getElementById('hero-socials').innerHTML = socials
+        .map(
+          (s) => `
+          <a
+            href="${esc(safeUrl(s.url))}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
+          >
+            ${s.icon}
+            <span>${esc(s.label)}</span>
+          </a>
+        `
+        )
+        .join('');
+
+      // Preview Kode TypeScript dinamis
+      const skillSample = (state.skills[0]?.items || []).slice(0, 3).map((s) => `'${esc(s.name)}'`).join(', ');
+      document.getElementById('hero-code-preview').innerHTML =
+`<span class="text-indigo-400">const</span> <span class="text-cyan-300">mahasiswa</span> = {
+  <span class="text-emerald-300">nama</span>: <span class="text-amber-300">'${esc(p.name)}'</span>,
+  <span class="text-emerald-300">jurusan</span>: <span class="text-amber-300">'${esc(p.major)}'</span>,
+  <span class="text-emerald-300">fokus</span>: [<span class="text-amber-300">'Web Dev'</span>, <span class="text-amber-300">'AI/Data'</span>, <span class="text-amber-300">'Algoritma'</span>],
+  <span class="text-emerald-300">stack</span>: [${skillSample || `<span class="text-amber-300">'JS'</span>, <span class="text-amber-300">'Python'</span>`}],
+  <span class="text-emerald-300">menuKustom</span>: <span class="text-rose-300">${state.menu.length}</span>,
+  <span class="text-emerald-300">siapBerkarya</span>: <span class="text-indigo-400">true</span>,
+};
+
+<span class="text-slate-500">// Jalankan tab "terminal" untuk eksplorasi interaktif</span>
+<span class="text-cyan-300">console</span>.<span class="text-emerald-400">log</span>(<span class="text-amber-300">'Halo dunia, selamat datang!'</span>);<span class="inline-block w-2 h-4 bg-emerald-400 ml-1 align-middle animate-blink"></span>`;
+
+      // Stats Bento
+      const dynamicStats = [
+        { value: `${state.projects.length}+`, label: 'Proyek' },
+        { value: `${state.skills.reduce((sum, g) => sum + g.items.length, 0)}`, label: 'Skill Teknis' },
+        { value: 'CS', label: 'Ilmu Komputer' },
+      ];
+      document.getElementById('hero-stats-grid').innerHTML = dynamicStats
+        .map(
+          (st) => `
+          <div class="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/80 text-center shadow-sm">
+            <div class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">${esc(st.value)}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${esc(st.label)}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function renderAbout() {
+      const p = state.profile;
+      document.getElementById('about-title').textContent = p.aboutTitle;
+      document.getElementById('about-subtitle').textContent = p.aboutSubtitle;
+      document.getElementById('about-text').textContent = p.aboutText;
+
+      const metaRows = [
+        { k: 'Nama', v: p.name },
+        { k: 'Jurusan', v: p.major },
+        { k: 'Institusi', v: p.university },
+        { k: 'Domisili', v: p.location },
+      ];
+      document.getElementById('about-meta-list').innerHTML = metaRows
+        .map(
+          (r) => `
+          <li class="flex items-center justify-between gap-3 border-b border-white/10 pb-2 last:border-0 last:pb-0">
+            <span class="text-slate-400 text-xs">${esc(r.k)}</span>
+            <span class="font-medium text-right text-slate-100 text-xs sm:text-sm">${esc(r.v)}</span>
+          </li>
+        `
+        )
+        .join('');
+
+      const colorMap = {
+        emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+        cyan: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20',
+        indigo: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',
+      };
+      document.getElementById('focus-cards-grid').innerHTML = (p.focusAreas || [])
+        .map(
+          (f) => `
+          <div class="p-6 rounded-3xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 hover:border-emerald-500/40 transition shadow-sm group">
+            <div class="w-11 h-11 rounded-2xl border flex items-center justify-center mb-4 group-hover:scale-105 transition-transform ${colorMap[f.color] || colorMap.emerald}">
+              ${ICONS[f.icon] || ICONS.code}
+            </div>
+            <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">${esc(f.title)}</h4>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${esc(f.desc)}</p>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function renderSkills() {
+      const container = document.getElementById('skills-grid');
+      if (!state.skills.length) {
+        container.innerHTML = `<div class="md:col-span-2 p-10 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 text-sm">Belum ada data keahlian. Klik <strong>+ Kelola Keahlian</strong> untuk menambahkan.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.skills
+        .map(
+          (group) => `
+          <div class="p-6 sm:p-7 rounded-3xl bg-white/80 dark:bg-slate-900/70 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-sm space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  ${ICONS[group.icon] || ICONS.code}
+                </div>
+                <h3 class="font-bold text-lg text-slate-900 dark:text-white">${esc(group.category)}</h3>
+              </div>
+              <span class="font-mono text-xs text-slate-400">${group.items.length} skill</span>
+            </div>
+
+            <div class="space-y-4">
+              ${group.items
+                .map(
+                  (item) => `
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-sm">
+                      <span class="font-medium text-slate-700 dark:text-slate-200">${esc(item.name)}</span>
+                      <span class="font-mono text-xs text-emerald-600 dark:text-emerald-400">${Number(item.level) || 0}%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-700"
+                        style="width: ${Math.max(5, Math.min(100, Number(item.level) || 0))}%"
+                      ></div>
+                    </div>
+                  </div>
+                `
+                )
+                .join('')}
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function renderProjects() {
+      const categories = ['Semua', ...new Set(state.projects.map((p) => p.category).filter(Boolean))];
+      if (!categories.includes(activeProjectFilter)) activeProjectFilter = 'Semua';
+
+      document.getElementById('project-filters').innerHTML = categories
+        .map((cat) => {
+          const active = cat === activeProjectFilter;
+          return `
+            <button
+              type="button"
+              onclick="setProjectFilter('${esc(cat)}')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border ${
+                active
+                  ? 'bg-slate-900 text-white border-slate-900 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500 shadow'
+                  : 'bg-white/70 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-500'
+              }"
+            >
+              ${esc(cat)}
+            </button>
+          `;
+        })
+        .join('');
+
+      const list = activeProjectFilter === 'Semua'
+        ? state.projects
+        : state.projects.filter((p) => p.category === activeProjectFilter);
+
+      const grid = document.getElementById('projects-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="md:col-span-2 p-10 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 text-sm">Belum ada proyek di kategori ini. Klik <strong>+ Tambah Proyek</strong>.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map(
+          (prj) => `
+          <article class="group rounded-3xl bg-white/85 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-sm hover:shadow-xl hover:border-emerald-500/40 transition-all duration-300 flex flex-col">
+            <!-- Thumbnail SVG Dinamis -->
+            <div onclick="openProjectModal('${esc(prj.id)}')" class="relative h-44 sm:h-48 overflow-hidden cursor-pointer border-b border-slate-200/60 dark:border-slate-800/60">
+              <div class="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                ${getProjectThumbnailSVG(prj)}
+              </div>
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md text-white text-[11px] font-semibold border border-white/10">
+                  ${esc(prj.category)}
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md text-emerald-300 font-mono text-[11px] border border-white/10">
+                  ${esc(prj.year)}
+                </span>
+              </div>
+            </div>
+
+            <!-- Isi Kartu Proyek -->
+            <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+              <div class="space-y-2.5">
+                <h3 onclick="openProjectModal('${esc(prj.id)}')" class="font-bold text-lg sm:text-xl text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 cursor-pointer transition">
+                  ${esc(prj.title)}
+                </h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  ${esc(prj.summary)}
+                </p>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${(prj.tech || [])
+                    .map(
+                      (t) => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[11px]">${esc(t)}</span>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onclick="openProjectModal('${esc(prj.id)}')"
+                  class="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                >
+                  Lihat Detail →
+                </button>
+                <div class="flex items-center gap-2">
+                  ${
+                    prj.repoUrl
+                      ? `<a href="${esc(safeUrl(prj.repoUrl))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium transition">Kode</a>`
+                      : ''
+                  }
+                  ${
+                    prj.demoUrl
+                      ? `<a href="${esc(safeUrl(prj.demoUrl))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 text-xs font-semibold transition">Demo ↗</a>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    function renderExperiences() {
+      const container = document.getElementById('timeline-container');
+      if (!state.experiences.length) {
+        container.innerHTML = `<div class="p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 text-sm">Belum ada riwayat. Klik <strong>+ Kelola Perjalanan</strong> untuk menambahkan.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.experiences
+        .map(
+          (exp) => `
+          <div class="relative">
+            <!-- Titik timeline -->
+            <span class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-4 h-4 rounded-full bg-emerald-500 ring-4 ring-slate-50 dark:ring-slate-950"></span>
+            <div class="p-6 rounded-3xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:border-emerald-500/40 transition">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold">
+                  ${esc(exp.type || 'Pengalaman')}
+                </span>
+                <span class="font-mono text-xs text-slate-500 dark:text-slate-400">${esc(exp.period)}</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">${esc(exp.role)}</h3>
+              <p class="text-sm font-medium text-cyan-700 dark:text-cyan-400 mb-2">${esc(exp.organization)}</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${esc(exp.description)}</p>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // Merender semua BAGIAN KUSTOM yang dibuat user dari panel Menu!
+    function renderCustomSections() {
+      const container = document.getElementById('custom-sections-container');
+      const customMenus = state.menu.filter((m) => m.type === 'custom' && m.visible !== false);
+
+      container.innerHTML = customMenus
+        .map((m, idx) => {
+          const sec = state.customSections[m.id] || {
+            title: m.label,
+            subtitle: 'Bagian tambahan kustom — tambahkan isi sesuai kebutuhan Anda.',
+            items: [],
+          };
+          const num = String(5 + idx).padStart(2, '0');
+          return `
+            <section id="${esc(m.id)}" class="reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                  <span class="font-mono text-xs uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-semibold">${num} / ${esc(m.label)}</span>
+                  <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-1 text-slate-900 dark:text-white">${esc(sec.title)}</h2>
+                  <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${esc(sec.subtitle || '')}</p>
+                </div>
+                <button
+                  onclick="openCustomSectionEditor('${esc(m.id)}')"
+                  class="self-start px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-semibold border border-emerald-500/30 transition"
+                >
+                  + Kelola ${esc(m.label)}
+                </button>
+              </div>
+
+              ${
+                sec.items && sec.items.length
+                  ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                      ${sec.items
+                        .map(
+                          (item) => `
+                          <div class="p-6 rounded-3xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:border-emerald-500/40 transition flex flex-col justify-between gap-4">
+                            <div class="space-y-2.5">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[11px] font-semibold">
+                                  ${esc(item.tag || m.label)}
+                                </span>
+                                <span class="text-emerald-500">${ICONS[m.icon] || ICONS.award}</span>
+                              </div>
+                              <h3 class="font-bold text-lg text-slate-900 dark:text-white">${esc(item.title)}</h3>
+                              ${item.meta ? `<p class="font-mono text-xs text-slate-500 dark:text-slate-400">${esc(item.meta)}</p>` : ''}
+                              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${esc(item.description || '')}</p>
+                            </div>
+                            ${
+                              item.link
+                                ? `<a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Lihat Tautan ↗</a>`
+                                : ''
+                            }
+                          </div>
+                        `
+                        )
+                        .join('')}
+                    </div>`
+                  : `<div class="p-10 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-3">
+                      <p class="text-sm text-slate-500 dark:text-slate-400">Bagian <strong>${esc(m.label)}</strong> belum memiliki kartu/item.</p>
+                      <button
+                        onclick="openCustomSectionEditor('${esc(m.id)}')"
+                        class="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-semibold hover:bg-emerald-400 transition"
+                      >
+                        + Tambah Item Pertama
+                      </button>
+                    </div>`
+              }
+            </section>
+          `;
+        })
+        .join('');
+    }
+
+    function renderContact() {
+      const p = state.profile;
+      document.getElementById('contact-email-display').textContent = p.email;
+      document.getElementById('contact-location-display').textContent = p.location;
+      document.getElementById('contact-pin-icon').innerHTML = ICONS.pin;
+
+      const socials = [
+        { label: 'GitHub', url: p.github, icon: ICONS.github },
+        { label: 'LinkedIn', url: p.linkedin, icon: ICONS.linkedin },
+        { label: 'Instagram', url: p.instagram, icon: ICONS.instagram },
+      ].filter((s) => s.url);
+
+      document.getElementById('contact-socials').innerHTML = socials
+        .map(
+          (s) => `
+          <a
+            href="${esc(safeUrl(s.url))}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/15 transition"
+          >
+            ${s.icon}
+            <span>${esc(s.label)}</span>
+          </a>
+        `
+        )
+        .join('');
+    }
+
+    function renderFooter() {
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+      document.getElementById('footer-name').textContent = state.profile.name;
+    }
+
+    /*************************************************************************
+     * 7. INTERAKSI HALAMAN (Filter, Modal Proyek, Terminal, Scroll Reveal)
+     *************************************************************************/
+    function setProjectFilter(cat) {
+      activeProjectFilter = cat;
+      renderProjects();
+    }
+
+    function openProjectModal(id) {
+      const prj = state.projects.find((p) => p.id === id);
+      if (!prj) return;
+      const body = document.getElementById('project-modal-body');
+      body.innerHTML = `
+        <div class="h-48 sm:h-56 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
+          ${getProjectThumbnailSVG(prj)}
+        </div>
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">${esc(prj.category)}</span>
+            <span class="font-mono text-xs text-slate-500">${esc(prj.year)}</span>
+          </div>
+          <h3 class="text-2xl font-bold text-slate-900 dark:text-white">${esc(prj.title)}</h3>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">${esc(prj.description || prj.summary)}</p>
+        </div>
+
+        ${
+          prj.highlights && prj.highlights.length
+            ? `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Sorotan Teknis</h4>
+                <ul class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300 list-disc list-inside">
+                  ${prj.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}
+                </ul>
+              </div>`
+            : ''
+        }
+
+        <div class="flex flex-wrap gap-1.5">
+          ${(prj.tech || []).map((t) => `<span class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-xs text-slate-700 dark:text-slate-300">${esc(t)}</span>`).join('')}
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-3">
+          ${
+            prj.demoUrl
+              ? `<a href="${esc(safeUrl(prj.demoUrl))}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">Kunjungi Demo ↗</a>`
+              : ''
+          }
+          ${
+            prj.repoUrl
+              ? `<a href="${esc(safeUrl(prj.repoUrl))}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold hover:opacity-90 transition">Lihat Kode Sumber</a>`
+              : ''
+          }
+        </div>
+      `;
+      document.getElementById('project-modal').classList.remove('hidden');
+    }
+
+    function closeProjectModal() {
+      document.getElementById('project-modal').classList.add('hidden');
+    }
+
+    function handleDownloadCV() {
+      if (state.profile.cvUrl && state.profile.cvUrl.trim()) {
+        window.open(safeUrl(state.profile.cvUrl), '_blank', 'noopener,noreferrer');
+      } else {
+        showToast('Tautan CV belum diatur. Tambahkan lewat menu Edit Profil → Tautan CV.', 'info');
+        openEditor('profile');
+      }
+    }
+
+    function copyEmail() {
+      copyText(state.profile.email, 'Alamat email berhasil disalin!');
+    }
+
+    // Mode Edit inline helper
+    function toggleEditMode() {
+      editMode = !editMode;
+      updateEditModeUI();
+      showToast(
+        editMode ? 'Mode Edit aktif — silakan sesuaikan bagian yang diperlukan.' : 'Mode pratinjau portofolio aktif.',
+        'info'
+      );
+    }
+
+    function updateEditModeUI() {
+      document.getElementById('edit-mode-banner').classList.toggle('hidden', !editMode);
+      document.querySelectorAll('.edit-hint').forEach((el) => el.classList.toggle('hidden', !editMode));
+      const label = document.getElementById('toggle-edit-label');
+      if (label) label.textContent = editMode ? 'Matikan Mode Edit di Halaman' : 'Aktifkan Mode Edit di Halaman';
+    }
+
+    // IDE & Terminal Interaktif di Hero
+    function switchIdeTab(tab) {
+      document.getElementById('ide-panel-profile').classList.toggle('hidden', tab !== 'profile');
+      document.getElementById('ide-panel-terminal').classList.toggle('hidden', tab !== 'terminal');
+      document.querySelectorAll('.ide-tab').forEach((btn) => {
+        const active = btn.dataset.ideTab === tab;
+        btn.className = active
+          ? 'ide-tab px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-400 font-medium transition'
+          : 'ide-tab px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition';
+      });
+      if (tab === 'terminal') {
+        const out = document.getElementById('terminal-output');
+        if (!out.innerHTML.trim()) initTerminalGreeting();
+        document.getElementById('terminal-input').focus();
+      }
+    }
+
+    function initTerminalGreeting() {
+      appendTerminalLine(`<span class="text-emerald-400">Selamat datang di Terminal Interaktif ${esc(state.profile.name)}!</span>`);
+      appendTerminalLine(`<span class="text-slate-400">Ketik <span class="text-amber-300">help</span> atau klik tombol perintah cepat di bawah.</span>`);
+    }
+
+    function appendTerminalLine(html) {
+      const out = document.getElementById('terminal-output');
+      const div = document.createElement('div');
+      div.className = 'leading-relaxed break-words';
+      div.innerHTML = html;
+      out.appendChild(div);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function runTerminalCmd(raw) {
+      switchIdeTab('terminal');
+      const cmd = String(raw || '').trim().toLowerCase();
+      if (!cmd) return;
+      appendTerminalLine(`<span class="text-emerald-400">arifin@cs:~$</span> <span class="text-white">${esc(raw)}</span>`);
+
+      if (cmd === 'clear') {
+        document.getElementById('terminal-output').innerHTML = '';
+        return;
+      }
+      if (cmd === 'help') {
+        appendTerminalLine(
+          `<span class="text-cyan-300">Perintah tersedia:</span><br>` +
+            `• <span class="text-amber-300">whoami</span> — Info singkat profil<br>` +
+            `• <span class="text-amber-300">skills</span> — Daftar teknologi utama<br>` +
+            `• <span class="text-amber-300">projects</span> — Proyek yang ditampilkan<br>` +
+            `• <span class="text-amber-300">menu</span> — Daftar menu navigasi aktif<br>` +
+            `• <span class="text-amber-300">contact</span> — Email & domisili<br>` +
+            `• <span class="text-amber-300">edit</span> — Buka Panel Editor Menu<br>` +
+            `• <span class="text-amber-300">theme</span> — Ganti mode gelap/terang<br>` +
+            `• <span class="text-amber-300">clear</span> — Bersihkan layar`
+        );
+      } else if (cmd === 'whoami') {
+        appendTerminalLine(
+          `<strong>${esc(state.profile.name)}</strong> — ${esc(state.profile.major)}<br>` +
+            `<span class="text-slate-400">${esc(state.profile.headline)}</span>`
+        );
+      } else if (cmd === 'skills') {
+        const list = state.skills.flatMap((g) => g.items.map((i) => i.name));
+        appendTerminalLine(`<span class="text-emerald-300">${list.map(esc).join(' • ') || 'Belum ada skill'}</span>`);
+      } else if (cmd === 'projects') {
+        state.projects.forEach((p, idx) => {
+          appendTerminalLine(`${idx + 1}. <span class="text-cyan-300">${esc(p.title)}</span> <span class="text-slate-500">(${esc(p.category)}, ${esc(p.year)})</span>`);
+        });
+      } else if (cmd === 'menu') {
+        const list = state.menu.filter((m) => m.visible !== false).map((m) => m.label).join(' | ');
+        appendTerminalLine(`<span class="text-amber-300">Menu aktif:</span> ${esc(list)}`);
+      } else if (cmd === 'contact') {
+        appendTerminalLine(`Email: <span class="text-emerald-300">${esc(state.profile.email)}</span><br>Lokasi: ${esc(state.profile.location)}`);
+      } else if (cmd === 'edit') {
+        appendTerminalLine(`<span class="text-emerald-400">Membuka panel editor portofolio...</span>`);
+        openEditor('menu');
+      } else if (cmd === 'theme') {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        appendTerminalLine(`Tema diganti ke: <span class="text-amber-300">${state.theme}</span>`);
+      } else {
+        appendTerminalLine(`<span class="text-rose-400">Perintah tidak dikenal:</span> "${esc(raw)}". Ketik <span class="text-amber-300">help</span>.`);
+      }
+    }
+
+    function setupScrollObserver() {
+      if (scrollObserver) scrollObserver.disconnect();
+      scrollObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => scrollObserver.observe(el));
+    }
+
+    // Scroll spy menandai menu navigasi aktif saat di-scroll
+    function updateActiveNavOnScroll() {
+      const scrollY = window.scrollY + 140;
+      const visibleSections = state.menu
+        .filter((m) => m.visible !== false && m.type !== 'link')
+        .map((m) => document.querySelector(m.target))
+        .filter(Boolean);
+
+      let currentId = 'beranda';
+      for (const sec of visibleSections) {
+        if (sec.offsetTop <= scrollY) {
+          currentId = sec.id;
+        }
+      }
+      document.querySelectorAll('.nav-link').forEach((link) => {
+        const isCurrent = link.dataset.navTarget === `#${currentId}`;
+        link.classList.toggle('text-emerald-600', isCurrent);
+        link.classList.toggle('dark:text-emerald-400', isCurrent);
+        link.classList.toggle('bg-emerald-500/10', isCurrent);
+      });
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('mobile-nav-drawer').classList.add('hidden');
+    }
+
+    /*************************************************************************
+     * 8. PANEL EDITOR VISUAL (Menu Kustom, Profil, Proyek, Skill, Backup)
+     *************************************************************************/
+    function openEditor(tab = 'menu', subtab = null) {
+      currentEditorTab = tab;
+      if (subtab) currentContentSubtab = subtab;
+      document.getElementById('editor-backdrop').classList.remove('hidden');
+      renderEditor();
+    }
+
+    function openCustomSectionEditor(menuId) {
+      currentEditorTab = 'content';
+      currentContentSubtab = 'custom:' + menuId;
+      document.getElementById('editor-backdrop').classList.remove('hidden');
+      renderEditor();
+    }
+
+    function closeEditor() {
+      document.getElementById('editor-backdrop').classList.add('hidden');
+    }
+
+    function switchEditorTab(tab) {
+      currentEditorTab = tab;
+      renderEditor();
+    }
+
+    function renderEditor() {
+      document.querySelectorAll('.editor-tab').forEach((btn) => {
+        const active = btn.dataset.editorTab === currentEditorTab;
+        btn.className = active
+          ? 'editor-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-emerald-500 text-white shadow-sm transition'
+          : 'editor-tab px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+
+      const body = document.getElementById('editor-body');
+      if (currentEditorTab === 'menu') body.innerHTML = buildMenuEditorHTML();
+      else if (currentEditorTab === 'profile') body.innerHTML = buildProfileEditorHTML();
+      else if (currentEditorTab === 'content') body.innerHTML = buildContentEditorHTML();
+      else if (currentEditorTab === 'data') body.innerHTML = buildDataEditorHTML();
+    }
+
+    /* ---------- TAB 1: EDITOR MENU NAVIGASI ---------- */
+    function buildMenuEditorHTML() {
+      const iconOptions = MENU_ICON_CHOICES.map(
+        (ic) => `<option value="${ic.key}">${esc(ic.label)}</option>`
+      ).join('');
+
+      const rows = state.menu
+        .map((m, i) => {
+          const isFirst = i === 0;
+          const isLast = i === state.menu.length - 1;
+          const badge =
+            m.type === 'custom'
+              ? '<span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-[10px] font-semibold">Bagian Baru</span>'
+              : m.type === 'link'
+              ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-semibold">Tautan Luar</span>'
+              : '<span class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-500 text-[10px] font-semibold">Bawaan</span>';
+
+          return `
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div class="flex items-center gap-2">
+                <input
+                  type="text"
+                  value="${esc(m.label)}"
+                  onchange="renameMenu('${esc(m.id)}', this.value)"
+                  aria-label="Nama menu"
+                  class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:border-emerald-500 outline-none"
+                />
+                ${badge}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1">
+                  <button onclick="moveMenu(${i}, -1)" ${isFirst ? 'disabled' : ''} title="Naikkan urutan" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs disabled:opacity-30 hover:border-emerald-500 transition">↑</button>
+                  <button onclick="moveMenu(${i}, 1)" ${isLast ? 'disabled' : ''} title="Turunkan urutan" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs disabled:opacity-30 hover:border-emerald-500 transition">↓</button>
+                  <button onclick="toggleMenuVisibility('${esc(m.id)}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                    m.visible !== false
+                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                      : 'bg-slate-200 dark:bg-slate-800 text-slate-500 border-slate-300 dark:border-slate-700'
+                  }">
+                    ${m.visible !== false ? 'Tampil' : 'Sembunyi'}
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${
+                    m.type === 'custom'
+                      ? `<button onclick="openCustomSectionEditor('${esc(m.id)}')" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-500/20 transition">Isi Konten</button>`
+                      : ''
+                  }
+                  ${
+                    m.type !== 'builtin'
+                      ? `<button onclick="deleteMenu('${esc(m.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-500/20 transition">Hapus</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      return `
+        <!-- Form Tambah Menu Baru -->
+        <form onsubmit="handleAddMenu(event)" class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-3">
+          <h3 class="font-bold text-sm text-emerald-700 dark:text-emerald-300">+ Tambah Menu / Bagian Baru</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">
+            Menambahkan <strong>Bagian Halaman Baru</strong> akan otomatis membuat menu di navbar sekaligus section baru yang bisa langsung Anda isi (mis. <em>Prestasi, Organisasi, Publikasi, Blog</em>).
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="new-menu-label" type="text" required placeholder="Nama menu (mis. Prestasi)" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-emerald-500" />
+            <select id="new-menu-type" onchange="toggleNewMenuUrlInput(this.value)" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-emerald-500">
+              <option value="custom">Bagian Halaman Baru</option>
+              <option value="link">Tautan Eksternal (URL)</option>
+            </select>
+          </div>
+          <div id="new-menu-url-wrap" class="hidden">
+            <input id="new-menu-url" type="text" placeholder="https://medium.com/@username" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-emerald-500" />
+          </div>
+          <div class="flex items-center gap-2.5">
+            <select id="new-menu-icon" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-emerald-500">
+              ${iconOptions}
+            </select>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow transition shrink-0">
+              Tambah
+            </button>
+          </div>
+        </form>
+
+        <!-- Daftar Menu Aktif -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Daftar Menu Navigasi (${state.menu.length})</h3>
+            <span class="text-[11px] text-slate-400">Edit nama langsung di kolom</span>
+          </div>
+          <div class="space-y-2.5">${rows}</div>
+        </div>
+      `;
+    }
+
+    function toggleNewMenuUrlInput(type) {
+      document.getElementById('new-menu-url-wrap').classList.toggle('hidden', type !== 'link');
+    }
+
+    function handleAddMenu(e) {
+      e.preventDefault();
+      const label = document.getElementById('new-menu-label').value.trim();
+      const type = document.getElementById('new-menu-type').value;
+      const icon = document.getElementById('new-menu-icon').value;
+      const extUrl = document.getElementById('new-menu-url')?.value.trim() || '';
+
+      if (!label) return;
+      if (type === 'link' && !extUrl) {
+        showToast('Masukkan alamat URL tujuan untuk menu eksternal.', 'error');
+        return;
+      }
+
+      let id = slugify(label);
+      if (state.menu.some((m) => m.id === id)) id = `${id}-${Date.now().toString().slice(-4)}`;
+
+      const newItem = {
+        id,
+        label,
+        type,
+        target: type === 'link' ? safeUrl(extUrl) : `#${id}`,
+        visible: true,
+        icon: icon || 'star',
+      };
+
+      // Sisipkan sebelum "Kontak" agar urutan navigasi tetap natural
+      const kontakIndex = state.menu.findIndex((m) => m.id === 'kontak');
+      if (kontakIndex >= 0) state.menu.splice(kontakIndex, 0, newItem);
+      else state.menu.push(newItem);
+
+      if (type === 'custom') {
+        state.customSections[id] = {
+          title: label,
+          subtitle: `Daftar ${label.toLowerCase()} pilihan. Edit atau tambahkan kartu kapan saja.`,
+          items: [],
+        };
+      }
+
+      saveState();
+      renderAll();
+      renderEditor();
+      showToast(`Menu "${label}" berhasil ditambahkan!`, 'success');
+    }
+
+    function renameMenu(id, value) {
+      const m = state.menu.find((item) => item.id === id);
+      if (!m) return;
+      const clean = value.trim();
+      if (!clean) return;
+      m.label = clean;
+      if (m.type === 'custom' && state.customSections[id]) {
+        state.customSections[id].title = clean;
+      }
+      saveState();
+      renderAll();
+      showToast('Nama menu diperbarui.');
+    }
+
+    function moveMenu(index, delta) {
+      const targetIndex = index + delta;
+      if (targetIndex < 0 || targetIndex >= state.menu.length) return;
+      const temp = state.menu[index];
+      state.menu[index] = state.menu[targetIndex];
+      state.menu[targetIndex] = temp;
+      saveState();
+      renderAll();
+      renderEditor();
+    }
+
+    function toggleMenuVisibility(id) {
+      const m = state.menu.find((item) => item.id === id);
+      if (!m) return;
+      m.visible = m.visible === false ? true : false;
+      saveState();
+      renderAll();
+      renderEditor();
+    }
+
+    function deleteMenu(id) {
+      const m = state.menu.find((item) => item.id === id);
+      if (!m) return;
+      showConfirm(
+        'Hapus Menu?',
+        `Menu "${m.label}" beserta isinya akan dihapus dari navigasi portofolio.`,
+        () => {
+          state.menu = state.menu.filter((item) => item.id !== id);
+          delete state.customSections[id];
+          saveState();
+          renderAll();
+          renderEditor();
+          showToast(`Menu "${m.label}" dihapus.`, 'info');
+        }
+      );
+    }
+
+    /* ---------- TAB 2: EDITOR PROFIL & HERO ---------- */
+    function buildProfileEditorHTML() {
+      const p = state.profile;
+      const inputCls =
+        'w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-emerald-500';
+      return `
+        <form onsubmit="handleSaveProfile(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Nama Lengkap</label>
+              <input id="pf-name" type="text" required value="${esc(p.name)}" class="${inputCls}" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Inisial Logo</label>
+              <input id="pf-initials" type="text" maxlength="3" value="${esc(p.initials)}" class="${inputCls} font-mono" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Jurusan</label>
+              <input id="pf-major" type="text" value="${esc(p.major)}" class="${inputCls}" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Kampus / Universitas</label>
+              <input id="pf-university" type="text" value="${esc(p.university)}" class="${inputCls}" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Headline Utama</label>
+            <input id="pf-headline" type="text" value="${esc(p.headline)}" class="${inputCls}" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Badge Status (atas nama)</label>
+            <input id="pf-status" type="text" value="${esc(p.status)}" class="${inputCls}" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Bio Singkat Hero</label>
+            <textarea id="pf-bio" rows="3" class="${inputCls}">${esc(p.bio)}</textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Paragraf "Tentang Saya"</label>
+            <textarea id="pf-aboutText" rows="3" class="${inputCls}">${esc(p.aboutText)}</textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Email</label>
+              <input id="pf-email" type="email" value="${esc(p.email)}" class="${inputCls}" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Lokasi / Domisili</label>
+              <input id="pf-location" type="text" value="${esc(p.location)}" class="${inputCls}" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">GitHub URL</label>
+              <input id="pf-github" type="text" value="${esc(p.github)}" class="${inputCls}" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">LinkedIn URL</label>
+              <input id="pf-linkedin" type="text" value="${esc(p.linkedin)}" class="${inputCls}" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Instagram URL</label>
+              <input id="pf-instagram" type="text" value="${esc(p.instagram)}" class="${inputCls}" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Tautan File CV (Google Drive / PDF URL)</label>
+            <input id="pf-cvUrl" type="text" placeholder="https://drive.google.com/..." value="${esc(p.cvUrl)}" class="${inputCls}" />
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">
+            Simpan Perubahan Profil
+          </button>
+        </form>
+      `;
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+      state.profile = {
+        ...state.profile,
+        name: document.getElementById('pf-name').value.trim(),
+        initials: document.getElementById('pf-initials').value.trim().toUpperCase() || 'MA',
+        major: document.getElementById('pf-major').value.trim(),
+        university: document.getElementById('pf-university').value.trim(),
+        headline: document.getElementById('pf-headline').value.trim(),
+        status: document.getElementById('pf-status').value.trim(),
+        bio: document.getElementById('pf-bio').value.trim(),
+        aboutText: document.getElementById('pf-aboutText').value.trim(),
+        email: document.getElementById('pf-email').value.trim(),
+        location: document.getElementById('pf-location').value.trim(),
+        github: document.getElementById('pf-github').value.trim(),
+        linkedin: document.getElementById('pf-linkedin').value.trim(),
+        instagram: document.getElementById('pf-instagram').value.trim(),
+        cvUrl: document.getElementById('pf-cvUrl').value.trim(),
+      };
+      saveState();
+      renderAll();
+      showToast('Profil & Hero berhasil diperbarui!');
+    }
+
+    /* ---------- TAB 3: KELOLA ISI KONTEN (Proyek, Skill, Pengalaman, Kustom) ---------- */
+    function buildContentEditorHTML() {
+      const customMenus = state.menu.filter((m) => m.type === 'custom');
+      const pills = [
+        { key: 'projects', label: 'Proyek' },
+        { key: 'skills', label: 'Keahlian' },
+        { key: 'experiences', label: 'Perjalanan' },
+        ...customMenus.map((m) => ({ key: 'custom:' + m.id, label: m.label })),
+      ];
+
+      const pillBar = `
+        <div class="flex flex-wrap gap-1.5 pb-3 border-b border-slate-200 dark:border-slate-800">
+          ${pills
+            .map(
+              (pl) => `
+              <button
+                onclick="currentContentSubtab='${esc(pl.key)}'; renderEditor();"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+                  currentContentSubtab === pl.key
+                    ? 'bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 border-transparent'
+                    : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                }"
+              >
+                ${esc(pl.label)}
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+
+      let inner = '';
+      if (currentContentSubtab === 'projects') inner = buildProjectsSubEditor();
+      else if (currentContentSubtab === 'skills') inner = buildSkillsSubEditor();
+      else if (currentContentSubtab === 'experiences') inner = buildExperiencesSubEditor();
+      else if (currentContentSubtab.startsWith('custom:')) {
+        inner = buildCustomItemsSubEditor(currentContentSubtab.replace('custom:', ''));
+      } else inner = buildProjectsSubEditor();
+
+      return pillBar + `<div class="pt-4 space-y-5">${inner}</div>`;
+    }
+
+    function buildProjectsSubEditor() {
+      const cls = 'w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-emerald-500';
+      return `
+        <form onsubmit="handleAddProject(event)" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <h4 class="font-bold text-sm text-emerald-600 dark:text-emerald-400">+ Tambah Proyek Baru</h4>
+          <input id="np-title" required placeholder="Judul proyek" class="${cls}" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="np-category" required placeholder="Kategori (Web / AI/Data / Mobile)" value="Web" class="${cls}" />
+            <input id="np-year" placeholder="Tahun" value="${new Date().getFullYear()}" class="${cls}" />
+          </div>
+          <textarea id="np-summary" rows="2" required placeholder="Ringkasan singkat proyek..." class="${cls}"></textarea>
+          <input id="np-tech" placeholder="Teknologi pisah koma (React, Node.js, SQL)" class="${cls}" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="np-demo" placeholder="URL Demo (opsional)" class="${cls}" />
+            <input id="np-repo" placeholder="URL GitHub (opsional)" class="${cls}" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="np-accent" class="${cls}">
+              <option value="emerald">Warna: Emerald</option>
+              <option value="cyan">Warna: Cyan</option>
+              <option value="indigo">Warna: Indigo</option>
+              <option value="amber">Warna: Amber</option>
+            </select>
+            <select id="np-pattern" class="${cls}">
+              <option value="kanban">Ilustrasi: Dashboard</option>
+              <option value="neural">Ilustrasi: Jaringan AI</option>
+              <option value="graph">Ilustrasi: Grafik Algoritma</option>
+              <option value="api">Ilustrasi: Terminal API</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Simpan Proyek</button>
+        </form>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400">Daftar Proyek (${state.projects.length})</h4>
+          ${state.projects
+            .map(
+              (p) => `
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm truncate text-slate-900 dark:text-white">${esc(p.title)}</p>
+                  <p class="text-[11px] text-slate-500">${esc(p.category)} • ${esc(p.year)}</p>
+                </div>
+                <button onclick="deleteProject('${esc(p.id)}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-500/20">Hapus</button>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function handleAddProject(e) {
+      e.preventDefault();
+      const title = document.getElementById('np-title').value.trim();
+      const summary = document.getElementById('np-summary').value.trim();
+      if (!title || !summary) return;
+      state.projects.unshift({
+        id: 'prj-' + Date.now(),
+        title,
+        category: document.getElementById('np-category').value.trim() || 'Web',
+        year: document.getElementById('np-year').value.trim() || String(new Date().getFullYear()),
+        summary,
+        description: summary,
+        tech: document.getElementById('np-tech').value.split(',').map((s) => s.trim()).filter(Boolean),
+        demoUrl: document.getElementById('np-demo').value.trim(),
+        repoUrl: document.getElementById('np-repo').value.trim(),
+        accent: document.getElementById('np-accent').value,
+        pattern: document.getElementById('np-pattern').value,
+        highlights: [],
+      });
+      saveState();
+      renderAll();
+      renderEditor();
+      showToast('Proyek baru berhasil ditambahkan!');
+    }
+
+    function deleteProject(id) {
+      showConfirm('Hapus Proyek?', 'Proyek ini akan dihapus dari daftar portofolio.', () => {
+        state.projects = state.projects.filter((p) => p.id !== id);
+        saveState();
+        renderAll();
+        renderEditor();
+        showToast('Proyek dihapus.', 'info');
+      });
+    }
+
+    function buildSkillsSubEditor() {
+      const cls = 'w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-emerald-500';
+      const catOptions = state.skills.map((g) => `<option value="${esc(g.id)}">${esc(g.category)}</option>`).join('');
+
+      return `
+        <form onsubmit="handleAddSkill(event)" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <h4 class="font-bold text-sm text-emerald-600 dark:text-emerald-400">+ Tambah Keahlian</h4>
+          <select id="ns-group" class="${cls}">
+            ${catOptions}
+            <option value="__new__">+ Buat Kategori Baru</option>
+          </select>
+          <input id="ns-newcat" placeholder="Nama kategori baru (jika memilih baru)" class="${cls}" />
+          <div class="grid grid-cols-3 gap-2">
+            <input id="ns-name" required placeholder="Nama skill (mis. Go)" class="col-span-2 ${cls}" />
+            <input id="ns-level" type="number" min="10" max="100" value="80" class="${cls}" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Simpan Keahlian</button>
+        </form>
+
+        <div class="space-y-3">
+          ${state.skills
+            .map(
+              (g) => `
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="flex items-center justify-between">
+                  <strong class="text-sm text-slate-900 dark:text-white">${esc(g.category)}</strong>
+                  <button onclick="deleteSkillGroup('${esc(g.id)}')" class="text-[11px] text-rose-500 hover:underline">Hapus grup</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${g.items
+                    .map(
+                      (it, idx) => `
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs">
+                        ${esc(it.name)} <span class="text-emerald-500 font-mono">${it.level}%</span>
+                        <button onclick="deleteSkillItem('${esc(g.id)}', ${idx})" class="text-rose-500 hover:font-bold ml-1">×</button>
+                      </span>
+                    `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function handleAddSkill(e) {
+      e.preventDefault();
+      const groupId = document.getElementById('ns-group').value;
+      const newCat = document.getElementById('ns-newcat').value.trim();
+      const name = document.getElementById('ns-name').value.trim();
+      const level = Math.max(10, Math.min(100, Number(document.getElementById('ns-level').value) || 80));
+      if (!name) return;
+
+      if (groupId === '__new__' || !state.skills.length) {
+        state.skills.push({
+          id: 'sk-' + Date.now(),
+          category: newCat || 'Kategori Baru',
+          icon: 'code',
+          items: [{ name, level }],
+        });
+      } else {
+        const g = state.skills.find((x) => x.id === groupId);
+        if (g) g.items.push({ name, level });
+      }
+      saveState();
+      renderAll();
+      renderEditor();
+      showToast(`Skill "${name}" ditambahkan!`);
+    }
+
+    function deleteSkillItem(groupId, idx) {
+      const g = state.skills.find((x) => x.id === groupId);
+      if (!g) return;
+      g.items.splice(idx, 1);
+      saveState();
+      renderAll();
+      renderEditor();
+    }
+
+    function deleteSkillGroup(groupId) {
+      state.skills = state.skills.filter((x) => x.id !== groupId);
+      saveState();
+      renderAll();
+      renderEditor();
+      showToast('Kategori skill dihapus.', 'info');
+    }
+
+    function buildExperiencesSubEditor() {
+      const cls = 'w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-emerald-500';
+      return `
+        <form onsubmit="handleAddExperience(event)" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <h4 class="font-bold text-sm text-emerald-600 dark:text-emerald-400">+ Tambah Riwayat Pendidikan / Pengalaman</h4>
+          <input id="ne-role" required placeholder="Peran / Jurusan (mis. Magang Backend)" class="${cls}" />
+          <input id="ne-org" required placeholder="Instansi / Universitas / Organisasi" class="${cls}" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="ne-period" required placeholder="Periode (mis. 2025 - 2026)" class="${cls}" />
+            <select id="ne-type" class="${cls}">
+              <option value="Pengalaman">Pengalaman</option>
+              <option value="Pendidikan">Pendidikan</option>
+              <option value="Organisasi">Organisasi</option>
+              <option value="Magang">Magang</option>
+            </select>
+          </div>
+          <textarea id="ne-desc" rows="2" placeholder="Deskripsi singkat peran atau pencapaian..." class="${cls}"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Simpan Riwayat</button>
+        </form>
+
+        <div class="space-y-2">
+          ${state.experiences
+            .map(
+              (exp) => `
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm truncate">${esc(exp.role)}</p>
+                  <p class="text-[11px] text-slate-500">${esc(exp.organization)} • ${esc(exp.period)}</p>
+                </div>
+                <button onclick="deleteExperience('${esc(exp.id)}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold">Hapus</button>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function handleAddExperience(e) {
+      e.preventDefault();
+      state.experiences.unshift({
+        id: 'exp-' + Date.now(),
+        role: document.getElementById('ne-role').value.trim(),
+        organization: document.getElementById('ne-org').value.trim(),
+        period: document.getElementById('ne-period').value.trim(),
+        type: document.getElementById('ne-type').value,
+        description: document.getElementById('ne-desc').value.trim(),
+      });
+      saveState();
+      renderAll();
+      renderEditor();
+      showToast('Riwayat baru ditambahkan!');
+    }
+
+    function deleteExperience(id) {
+      state.experiences = state.experiences.filter((x) => x.id !== id);
+      saveState();
+      renderAll();
+      renderEditor();
+      showToast('Riwayat dihapus.', 'info');
+    }
+
+    function buildCustomItemsSubEditor(menuId) {
+      const m = state.menu.find((x) => x.id === menuId);
+      if (!m) return '<p class="text-xs text-slate-500">Menu tidak ditemukan.</p>';
+      if (!state.customSections[menuId]) {
+        state.customSections[menuId] = { title: m.label, subtitle: '', items: [] };
+      }
+      const sec = state.customSections[menuId];
+      const cls = 'w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-emerald-500';
+
+      return `
+        <div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 space-y-2">
+          <label class="block text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Pengaturan Bagian "${esc(m.label)}"</label>
+          <input value="${esc(sec.title)}" onchange="updateCustomSectionMeta('${esc(menuId)}', 'title', this.value)" placeholder="Judul bagian" class="${cls}" />
+          <input value="${esc(sec.subtitle || '')}" onchange="updateCustomSectionMeta('${esc(menuId)}', 'subtitle', this.value)" placeholder="Subjudul singkat bagian" class="${cls}" />
+        </div>
+
+        <form onsubmit="handleAddCustomItem(event, '${esc(menuId)}')" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <h4 class="font-bold text-sm text-emerald-600 dark:text-emerald-400">+ Tambah Item di "${esc(m.label)}"</h4>
+          <input id="nc-title" required placeholder="Judul (mis. Juara 1 Hackathon / Sertifikat AWS)" class="${cls}" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="nc-meta" placeholder="Penyelenggara / Tahun" class="${cls}" />
+            <input id="nc-tag" placeholder="Label (mis. Sertifikat)" class="${cls}" />
+          </div>
+          <textarea id="nc-desc" rows="2" placeholder="Penjelasan singkat..." class="${cls}"></textarea>
+          <input id="nc-link" placeholder="Tautan bukti/artikel (opsional)" class="${cls}" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Tambah ke ${esc(m.label)}</button>
+        </form>
+
+        <div class="space-y-2">
+          ${(sec.items || [])
+            .map(
+              (item) => `
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm truncate">${esc(item.title)}</p>
+                  <p class="text-[11px] text-slate-500">${esc(item.meta || item.tag || '')}</p>
+                </div>
+                <button onclick="deleteCustomItem('${esc(menuId)}', '${esc(item.id)}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold">Hapus</button>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function updateCustomSectionMeta(menuId, key, val) {
+      if (!state.customSections[menuId]) return;
+      state.customSections[menuId][key] = val;
+      saveState();
+      renderAll();
+    }
+
+    function handleAddCustomItem(e, menuId) {
+      e.preventDefault();
+      if (!state.customSections[menuId]) {
+        state.customSections[menuId] = { title: menuId, subtitle: '', items: [] };
+      }
+      state.customSections[menuId].items.unshift({
+        id: 'ci-' + Date.now(),
+        title: document.getElementById('nc-title').value.trim(),
+        meta: document.getElementById('nc-meta').value.trim(),
+        tag: document.getElementById('nc-tag').value.trim(),
+        description: document.getElementById('nc-desc').value.trim(),
+        link: document.getElementById('nc-link').value.trim(),
+      });
+      saveState();
+      renderAll();
+      renderEditor();
+      showToast('Item baru berhasil ditambahkan!');
+    }
+
+    function deleteCustomItem(menuId, itemId) {
+      const sec = state.customSections[menuId];
+      if (!sec) return;
+      sec.items = sec.items.filter((i) => i.id !== itemId);
+      saveState();
+      renderAll();
+      renderEditor();
+      showToast('Item dihapus.', 'info');
+    }
+
+    /* ---------- TAB 4: EKSPOR / IMPOR JSON & RESET ---------- */
+    function buildDataEditorHTML() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      return `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Simpan & Pindahkan Data</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              Semua perubahan menu & isi portofolio disimpan di browser Anda. Anda bisa menyalin JSON di bawah untuk backup atau mengimpornya kembali di perangkat lain.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="copyPortfolioJSON()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                Salin JSON
+              </button>
+              <button onclick="downloadPortfolioJSON()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold transition">
+                Unduh .json
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Data JSON (dapat ditempel lalu klik Impor)</label>
+            <textarea id="json-data-area" rows="10" class="w-full p-3 rounded-xl bg-slate-950 text-emerald-300 font-mono text-[11px] border border-slate-700 outline-none focus:border-emerald-500">${esc(jsonStr)}</textarea>
+            <button onclick="importPortfolioJSON()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+              Terapkan / Impor JSON di Atas
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-2">
+            <h4 class="font-bold text-xs text-rose-600 dark:text-rose-400">Reset ke Pengaturan Awal</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Mengembalikan semua menu, proyek, dan profil ke template awal.</p>
+            <button onclick="confirmResetAll()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
+              Reset Portofolio
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyPortfolioJSON() {
+      copyText(JSON.stringify(state, null, 2), 'Data JSON portofolio disalin!');
+    }
+
+    function downloadPortfolioJSON() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `portofolio-${slugify(state.profile.name)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File backup JSON berhasil diunduh.');
+      } catch (e) {
+        showToast('Gagal mengunduh file JSON.', 'error');
+      }
+    }
+
+    function importPortfolioJSON() {
+      try {
+        const raw = document.getElementById('json-data-area').value;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !parsed.profile || !Array.isArray(parsed.menu)) {
+          showToast('Format JSON tidak valid (butuh objek profile & array menu).', 'error');
+          return;
+        }
+        state = { ...deepClone(DEFAULT_DATA), ...parsed };
+        saveState();
+        applyTheme(state.theme);
+        renderAll();
+        renderEditor();
+        showToast('Data portofolio berhasil diimpor!');
+      } catch (err) {
+        showToast('JSON gagal dibaca. Periksa kembali tanda koma atau kutip.', 'error');
+      }
+    }
+
+    function confirmResetAll() {
+      showConfirm(
+        'Reset Semua Data?',
+        'Seluruh kustomisasi Anda di browser ini akan dikembalikan ke template awal Muhammad Arifin.',
+        () => {
+          state = deepClone(DEFAULT_DATA);
+          saveState();
+          applyTheme(state.theme);
+          renderAll();
+          renderEditor();
+          showToast('Portofolio dikembalikan ke awal.', 'info');
+        }
+      );
+    }
+
+    /*************************************************************************
+     * 9. INISIALISASI EVENT & STARTUP
+     *************************************************************************/
+    document.addEventListener('DOMContentLoaded', () => {
+      // Tema awal
+      applyTheme(state.theme);
+
+      // Render awal seluruh konten
+      renderAll();
+
+      // Event tombol tema
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      // Event mobile menu
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('mobile-nav-drawer').classList.toggle('hidden');
+      });
+
+      // Event terminal form
+      document.getElementById('terminal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('terminal-input');
+        const val = inp.value;
+        inp.value = '';
+        runTerminalCmd(val);
+      });
+
+      // Event form kontak
+      document.getElementById('contact-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('sender-name').value.trim();
+        const subject = document.getElementById('sender-subject').value.trim();
+        const message = document.getElementById('sender-message').value.trim();
+        const mailto = `mailto:${encodeURIComponent(state.profile.email)}?subject=${encodeURIComponent(
+          `[Portofolio] ${subject} — dari ${name}`
+        )}&body=${encodeURIComponent(message)}`;
+        showToast(`Terima kasih, ${name}! Membuka draf email Anda...`, 'success');
+        e.target.reset();
+        setTimeout(() => {
+          try {
+            window.location.href = mailto;
+          } catch (_) {
+            // Abaikan jika browser memblokir mailto di preview sandbox
+          }
+        }, 500);
+      });
+
+      // Klik di luar drawer/modal untuk menutup
+      document.getElementById('project-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'project-modal') closeProjectModal();
+      });
+      document.getElementById('editor-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'editor-backdrop') closeEditor();
+      });
+
+      // Tombol konfirmasi modal
+      document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        const fn = confirmCallback;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      });
+
+      // Shortcut keyboard Escape untuk menutup modal/drawer
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeProjectModal();
+          closeEditor();
+          closeConfirm();
+          closeMobileMenu();
+        }
+      });
+
+      // Scroll-spy aktif menu
+      window.addEventListener('scroll', updateActiveNavOnScroll, { passive: true });
+      updateActiveNavOnScroll();
+    });
+  </script>
+</body>
+</html>
